@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دفتر حضور و غذا</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F5F1E8;
+    --paper-dark:#EDE7D8;
+    --ink:#26302B;
+    --ink-soft:#5C6B60;
+    --teal:#2F6F63;
+    --teal-dark:#1F4E45;
+    --gold:#B8862E;
+    --line:#D8D0BB;
+    --red:#A4453B;
+    --card:#FFFFFF;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Vazirmatn',sans-serif;
+    min-height:100vh;
+  }
+  .mono{font-family:'JetBrains Mono',monospace;}
+  .wrap{
+    max-width:920px;
+    margin:0 auto;
+    padding:20px 16px 60px;
+  }
+  header.top{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    border-bottom:3px solid var(--ink);
+    padding-bottom:14px;
+    margin-bottom:18px;
+  }
+  header.top h1{
+    font-size:22px;
+    font-weight:800;
+    margin:0;
+    letter-spacing:0.5px;
+  }
+  header.top .sub{
+    font-size:12px;
+    color:var(--ink-soft);
+    font-family:'JetBrains Mono',monospace;
+  }
+  .tabs{
+    display:flex;
+    gap:2px;
+    margin-bottom:18px;
+    background:var(--paper-dark);
+    border-radius:10px;
+    padding:4px;
+  }
+  .tab{
+    flex:1;
+    text-align:center;
+    padding:10px 8px;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:600;
+    font-size:14px;
+    color:var(--ink-soft);
+    transition:all .15s ease;
+    user-select:none;
+  }
+  .tab.active{
+    background:var(--teal);
+    color:#fff;
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:16px;
+    margin-bottom:16px;
+    box-shadow:0 1px 2px rgba(38,48,43,0.04);
+  }
+  .card h2{
+    font-size:15px;
+    margin:0 0 12px;
+    font-weight:700;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .people-row{
+    display:flex;
+    gap:8px;
+    margin-bottom:10px;
+  }
+  .people-row input{
+    flex:1;
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:9px 12px;
+    font-family:'Vazirmatn',sans-serif;
+    font-size:14px;
+    background:var(--paper);
+  }
+  .people-row button, .btn{
+    border:none;
+    background:var(--teal);
+    color:#fff;
+    padding:9px 16px;
+    border-radius:8px;
+    font-family:'Vazirmatn',sans-serif;
+    font-weight:600;
+    font-size:13px;
+    cursor:pointer;
+  }
+  .btn.ghost{
+    background:transparent;
+    color:var(--teal-dark);
+    border:1px solid var(--teal);
+  }
+  .btn.danger{background:var(--red);}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    background:var(--paper-dark);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:5px 6px 5px 12px;
+    font-size:13px;
+  }
+  .chip button{
+    border:none;background:var(--ink);color:#fff;
+    width:18px;height:18px;border-radius:50%;
+    font-size:11px;cursor:pointer;line-height:1;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .cal-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:12px;
+  }
+  .cal-header .nav{
+    display:flex;gap:6px;
+  }
+  .cal-header button{
+    border:1px solid var(--line);
+    background:var(--paper);
+    width:32px;height:32px;
+    border-radius:8px;
+    font-size:16px;
+    cursor:pointer;
+    color:var(--ink);
+  }
+  .cal-header .month-label{
+    font-weight:800;
+    font-size:16px;
+  }
+  .cal-grid{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:6px;
+  }
+  .cal-grid .dow{
+    text-align:center;
+    font-size:11px;
+    color:var(--ink-soft);
+    font-weight:600;
+    padding-bottom:4px;
+  }
+  .day-cell{
+    aspect-ratio:1;
+    border:1px solid var(--line);
+    border-radius:8px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    position:relative;
+    font-size:13px;
+    background:var(--paper);
+    transition:all .12s ease;
+  }
+  .day-cell:hover{border-color:var(--teal);}
+  .day-cell.empty{border:none;cursor:default;background:transparent;}
+  .day-cell.selected{background:var(--teal);color:#fff;border-color:var(--teal);}
+  .day-cell.today{box-shadow:inset 0 0 0 2px var(--gold);}
+  .day-cell .dot{
+    width:5px;height:5px;border-radius:50%;
+    background:var(--gold);
+    margin-top:2px;
+  }
+  .day-cell.selected .dot{background:#fff;}
+  .day-detail{
+    margin-top:14px;
+    border-top:1px dashed var(--line);
+    padding-top:14px;
+  }
+  .day-detail .row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:8px 6px;
+    border-radius:8px;
+  }
+  .day-detail .row:nth-child(odd){background:var(--paper);}
+  .day-detail .name{
+    flex:1;
+    font-weight:600;
+    font-size:14px;
+  }
+  .present-toggle{
+    display:flex;
+    align-items:center;
+    gap:5px;
+    cursor:pointer;
+    font-size:12px;
+    color:var(--ink-soft);
+    user-select:none;
+  }
+  .present-toggle input{width:16px;height:16px;accent-color:var(--teal);}
+  .meal-input{
+    display:flex;
+    align-items:center;
+    gap:4px;
+    font-size:12px;
+  }
+  .meal-input span{color:var(--ink-soft);}
+  .meal-input .stepper{
+    display:flex;align-items:center;
+    border:1px solid var(--line);
+    border-radius:6px;
+    overflow:hidden;
+  }
+  .meal-input .stepper button{
+    border:none;background:var(--paper-dark);
+    width:22px;height:24px;cursor:pointer;font-size:13px;
+  }
+  .meal-input .stepper .val{
+    width:22px;text-align:center;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px;
+  }
+  .empty-note{
+    text-align:center;
+    color:var(--ink-soft);
+    font-size:13px;
+    padding:20px 0;
+  }
+  select{
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:8px 10px;
+    font-family:'Vazirmatn',sans-serif;
+    background:var(--paper);
+    font-size:13px;
+  }
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th,td{padding:9px 8px;text-align:center;border-bottom:1px solid var(--line);}
+  th{color:var(--ink-soft);font-weight:600;font-size:12px;}
+  td:first-child,th:first-child{text-align:right;font-weight:600;}
+  tfoot td{font-weight:800;border-top:2px solid var(--ink);border-bottom:none;}
+  .stat-num{font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--teal-dark);}
+  .stamp{
+    display:inline-block;
+    border:2px solid var(--red);
+    color:var(--red);
+    padding:2px 10px;
+    border-radius:6px;
+    font-size:11px;
+    font-weight:800;
+    transform:rotate(-3deg);
+    margin-right:6px;
+  }
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+  .loading{text-align:center;padding:40px;color:var(--ink-soft);}
+</style>
+</head>
+<body>
+<div id="root" class="wrap"><div class="loading">در حال بارگذاری...</div></div>
+
+<script>
+// ==================== تبدیل تاریخ شمسی/میلادی (الگوریتم استاندارد) ====================
+function div(a,b){return ~~(a/b);}
+function mod(a,b){return a-~~(a/b)*b;}
+var jBreaks=[-61,9,38,199,426,686,756,818,1111,1181,1210,1635,2060,2097,2192,2262,2324,2394,2456,3178];
+function jalCal(jy){
+  var bl=jBreaks.length,gy=jy+621,leapJ=-14,jp=jBreaks[0],jm,jump,leapG,march,n,i;
+  for(i=1;i<bl;i+=1){jm=jBreaks[i];jump=jm-jp;if(jy<jm)break;leapJ+=div(jump,33)*8+div(mod(jump,33),4);jp=jm;}
+  n=jy-jp;
+  leapJ+=div(n,33)*8+div(mod(n,33)+3,4);
+  if(mod(jump,33)===4 && jump-n===4) leapJ+=1;
+  leapG=div(gy,4)-div((div(gy,100)+1)*3,4)-150;
+  march=20+leapJ-leapG;
+  if(jump-n<6) n=n-jump+div(jump,33)*33;
+  var leap=mod(mod(n+1,33)-1,4);
+  if(leap===-1) leap=4;
+  return {leap:leap,gy:gy,march:march};
+}
+function g2d(gy,gm,gd){
+  var d=div((gy+div(gm-8,6)+100100)*1461,4)+div(153*mod(gm+9,12)+2,5)+gd-34840408;
+  d=d-div(div(gy+100100+div(gm-8,6),100)*3,4)+752;
+  return d;
+}
+function d2g(jdn){
+  var j=4*jdn+139361631;
+  j=j+div(div(4*jdn+183187720,146097)*3,4)*4-3908;
+  var i=div(mod(j,1461),4)*5+308;
+  var gd=div(mod(i,153),5)+1;
+  var gm=mod(div(i,153),12)+1;
+  var gy=div(j,1461)-100100+div(8-gm,6);
+  return {gy:gy,gm:gm,gd:gd};
+}
+function toJalaali(gy,gm,gd){
+  var jdn=g2d(gy,gm,gd);
+  var gy2=d2g(jdn).gy, jy=gy2-621, r=jalCal(jy), jdn1f=g2d(r.gy,3,r.march), k=jdn-jdn1f, jm, jd;
+  if(k>=0){
+    if(k<=185){jm=1+div(k,31);jd=mod(k,31)+1;return {jy:jy,jm:jm,jd:jd};}
+    else k-=186;
+  } else {jy-=1;k+=179;if(r.leap===1)k+=1;}
+  jm=7+div(k,30);jd=mod(k,30)+1;
+  return {jy:jy,jm:jm,jd:jd};
+}
+function j2d(jy,jm,jd){
+  var r=jalCal(jy);
+  return g2d(r.gy,3,r.march)+(jm-1)*31-div(jm,7)*(jm-7)+jd-1;
+}
+function toGregorian(jy,jm,jd){
+  return d2g(j2d(jy,jm,jd));
+}
+function jalaaliMonthLength(jy,jm){
+  if(jm<=6) return 31;
+  if(jm<=11) return 30;
+  return jalCal(jy).leap===1?30:29;
+}
+var monthNames=["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
+var dowNames=["ش","ی","د","س","چ","پ","ج"]; // شنبه تا جمعه
+
+// ==================== State ====================
+var state={people:[],attendance:{},loaded:false};
+var todayJ=toJalaali(new Date().getFullYear(),new Date().getMonth()+1,new Date().getDate());
+var view={year:todayJ.jy, month:todayJ.jm, selectedDay:null, tab:'entry', statMonth:todayJ.jm, statYear:todayJ.jy, statPerson:null, statWeek:'all', personWeek:'all'};
+
+function dayKey(y,m,d){return y+'-'+m+'-'+d;}
+
+async function loadData(){
+  try{
+    var res = await fetch('/api/data');
+    if(res.ok){
+      var parsed = await res.json();
+      state.people = parsed.people || [];
+      state.attendance = parsed.attendance || {};
+    }
+  }catch(e){ console.error('خطا در بارگذاری داده از سرور', e); }
+  state.loaded = true;
+  render();
+}
+async function saveData(){
+  try{
+    var res = await fetch('/api/data', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({people: state.people, attendance: state.attendance})
+    });
+    if(!res.ok) console.error('سرور ذخیره را رد کرد');
+  }catch(e){ console.error('خطا در ذخیره‌سازی روی سرور', e); }
+}
+
+// ==================== Actions ====================
+function addPerson(name){
+  name=(name||'').trim();
+  if(!name || state.people.includes(name)) return;
+  state.people.push(name);
+  saveData(); render();
+}
+function removePerson(name){
+  state.people = state.people.filter(function(p){return p!==name;});
+  saveData(); render();
+}
+function togglePresent(key,name){
+  if(!state.attendance[key]) state.attendance[key]={};
+  if(!state.attendance[key][name]) state.attendance[key][name]={present:false,lunch:0,dinner:0};
+  state.attendance[key][name].present = !state.attendance[key][name].present;
+  saveData(); render();
+}
+function changeMeal(key,name,type,delta){
+  if(!state.attendance[key]) state.attendance[key]={};
+  if(!state.attendance[key][name]) state.attendance[key][name]={present:false,lunch:0,dinner:0};
+  var cur = state.attendance[key][name][type]||0;
+  var next = Math.max(0, Math.min(5, cur+delta));
+  state.attendance[key][name][type]=next;
+  saveData(); render();
+}
+
+// ==================== Render ====================
+function render(){
+  var root=document.getElementById('root');
+  if(!state.loaded){root.innerHTML='<div class="loading">در حال بارگذاری...</div>';return;}
+
+  var html='';
+  html+='<header class="top"><div><h1>📋 دفتر حضور و غذا</h1></div><div class="sub">'+state.people.length+' نفر ثبت‌شده</div></header>';
+  html+='<div class="tabs">'+
+    '<div class="tab '+(view.tab==='entry'?'active':'')+'" onclick="setTab(\'entry\')">ثبت روزانه</div>'+
+    '<div class="tab '+(view.tab==='people'?'active':'')+'" onclick="setTab(\'people\')">افراد</div>'+
+    '<div class="tab '+(view.tab==='stats'?'active':'')+'" onclick="setTab(\'stats\')">آمار</div>'+
+  '</div>';
+
+  if(view.tab==='people') html+=renderPeople();
+  else if(view.tab==='stats') html+=renderStats();
+  else html+=renderEntry();
+
+  root.innerHTML=html;
+}
+
+function renderPeople(){
+  var h='<div class="card"><h2>افزودن نفر جدید</h2>'+
+    '<div class="people-row">'+
+    '<input id="newPersonInput" placeholder="مثلاً: علی رضایی" onkeydown="if(event.key===\'Enter\'){addPersonFromInput();}">'+
+    '<button onclick="addPersonFromInput()">افزودن</button>'+
+    '</div></div>';
+  h+='<div class="card"><h2>لیست افراد</h2>';
+  if(state.people.length===0){
+    h+='<div class="empty-note">هنوز کسی اضافه نشده. از بالا شروع کن.</div>';
+  } else {
+    h+='<div class="chips">';
+    state.people.forEach(function(p){
+      h+='<div class="chip">'+p+'<button onclick="removePerson(\''+p.replace(/'/g,"\\'")+'\')">✕</button></div>';
+    });
+    h+='</div>';
+  }
+  h+='</div>';
+  return h;
+}
+function addPersonFromInput(){
+  var el=document.getElementById('newPersonInput');
+  addPerson(el.value);
+}
+
+function renderEntry(){
+  var h='<div class="card">';
+  h+='<div class="cal-header">'+
+    '<div class="nav"><button onclick="changeMonth(-1)">›</button><button onclick="changeMonth(1)">‹</button></div>'+
+    '<div class="month-label">'+monthNames[view.month-1]+' '+view.year+'</div>'+
+    '<div style="width:70px"></div>'+
+  '</div>';
+  h+='<div class="cal-grid">';
+  dowNames.forEach(function(d){h+='<div class="dow">'+d+'</div>';});
+
+  var firstG = toGregorian(view.year, view.month, 1);
+  var firstDate = new Date(firstG.gy, firstG.gm-1, firstG.gd);
+  var jsDow = firstDate.getDay(); // 0=یکشنبه در جاوااسکریپت
+  var startOffset = (jsDow+1)%7; // شنبه=0
+  var len = jalaaliMonthLength(view.year, view.month);
+
+  for(var i=0;i<startOffset;i++) h+='<div class="day-cell empty"></div>';
+  for(var d=1; d<=len; d++){
+    var key=dayKey(view.year,view.month,d);
+    var hasData = !!state.attendance[key] && Object.keys(state.attendance[key]).some(function(n){
+      var e=state.attendance[key][n]; return e.present || e.lunch>0 || e.dinner>0;
+    });
+    var isToday = (view.year===todayJ.jy && view.month===todayJ.jm && d===todayJ.jd);
+    var isSelected = view.selectedDay===d;
+    h+='<div class="day-cell '+(isSelected?'selected':'')+' '+(isToday?'today':'')+'" onclick="selectDay('+d+')">'+d+
+       (hasData?'<div class="dot"></div>':'')+'</div>';
+  }
+  h+='</div>';
+
+  if(view.selectedDay){
+    var key2=dayKey(view.year,view.month,view.selectedDay);
+    h+='<div class="day-detail"><h2>'+view.selectedDay+' '+monthNames[view.month-1]+' '+view.year+'</h2>';
+    if(state.people.length===0){
+      h+='<div class="empty-note">اول از تب «افراد» چند نفر اضافه کن.</div>';
+    } else {
+      state.people.forEach(function(name){
+        var rec = (state.attendance[key2] && state.attendance[key2][name]) || {present:false,lunch:0,dinner:0};
+        h+='<div class="row">'+
+          '<label class="present-toggle"><input type="checkbox" '+(rec.present?'checked':'')+' onchange="togglePresent(\''+key2+'\',\''+name.replace(/'/g,"\\'")+'\')"> حاضر</label>'+
+          '<div class="name">'+name+'</div>'+
+          '<div class="meal-input"><span>ناهار</span><div class="stepper">'+
+            '<button onclick="changeMeal(\''+key2+'\',\''+name.replace(/'/g,"\\'")+'\',\'lunch\',-1)">−</button>'+
+            '<div class="val">'+rec.lunch+'</div>'+
+            '<button onclick="changeMeal(\''+key2+'\',\''+name.replace(/'/g,"\\'")+'\',\'lunch\',1)">+</button>'+
+          '</div></div>'+
+          '<div class="meal-input"><span>شام</span><div class="stepper">'+
+            '<button onclick="changeMeal(\''+key2+'\',\''+name.replace(/'/g,"\\'")+'\',\'dinner\',-1)">−</button>'+
+            '<div class="val">'+rec.dinner+'</div>'+
+            '<button onclick="changeMeal(\''+key2+'\',\''+name.replace(/'/g,"\\'")+'\',\'dinner\',1)">+</button>'+
+          '</div></div>'+
+        '</div>';
+      });
+    }
+    h+='</div>';
+  } else {
+    h+='<div class="empty-note">یک روز از تقویم بالا انتخاب کن تا حضور و غذا رو ثبت کنی.</div>';
+  }
+  h+='</div>';
+  return h;
+}
+
+function renderStats(){
+  var h='<div class="card"><div class="toolbar">'+
+    '<select id="statMonthSel" onchange="changeStatMonth(this.value)">'+
+    monthNames.map(function(m,i){return '<option value="'+(i+1)+'" '+(view.statMonth===i+1?'selected':'')+'>'+m+'</option>';}).join('')+
+    '</select>'+
+    '<select id="statYearSel" onchange="changeStatYear(this.value)">'+
+    [view.statYear-1,view.statYear,view.statYear+1].map(function(y){return '<option value="'+y+'" '+(view.statYear===y?'selected':'')+'>'+y+'</option>';}).join('')+
+    '</select>'+
+  '</div>';
+
+  var len = jalaaliMonthLength(view.statYear, view.statMonth);
+  var weeks=[]; var dw=1;
+  while(dw<=len){ var endw=Math.min(dw+6,len); weeks.push([dw,endw]); dw=endw+1; }
+  var totals={};
+  state.people.forEach(function(p){totals[p]={present:0,lunch:0,dinner:0};});
+  for(var d=1; d<=len; d++){
+    var key=dayKey(view.statYear,view.statMonth,d);
+    var rec=state.attendance[key];
+    if(!rec) continue;
+    Object.keys(rec).forEach(function(name){
+      if(!totals[name]) totals[name]={present:0,lunch:0,dinner:0};
+      if(rec[name].present) totals[name].present++;
+      totals[name].lunch += rec[name].lunch||0;
+      totals[name].dinner += rec[name].dinner||0;
+    });
+  }
+
+  h+='<h2><span class="stamp">ماهانه</span>'+monthNames[view.statMonth-1]+' '+view.statYear+'</h2>';
+  if(state.people.length===0){
+    h+='<div class="empty-note">هنوز فردی ثبت نشده.</div>';
+  } else {
+    var sumP=0,sumL=0,sumD=0;
+    h+='<table><thead><tr><th>نام</th><th>روزهای حضور</th><th>ناهار</th><th>شام</th><th>مجموع پرس</th></tr></thead><tbody>';
+    state.people.forEach(function(name){
+      var t=totals[name]||{present:0,lunch:0,dinner:0};
+      sumP+=t.present; sumL+=t.lunch; sumD+=t.dinner;
+      h+='<tr><td>'+name+'</td><td class="stat-num">'+t.present+'</td><td class="stat-num">'+t.lunch+'</td><td class="stat-num">'+t.dinner+'</td><td class="stat-num">'+(t.lunch+t.dinner)+'</td></tr>';
+    });
+    h+='</tbody><tfoot><tr><td>جمع کل</td><td class="stat-num">'+sumP+'</td><td class="stat-num">'+sumL+'</td><td class="stat-num">'+sumD+'</td><td class="stat-num">'+(sumL+sumD)+'</td></tr></tfoot></table>';
+  }
+  h+='</div>';
+
+  // آمار هفتگی (تقسیم ماه به بازه‌های ۷ روزه)
+  h+='<div class="card"><h2><span class="stamp">هفتگی</span>مجموع پرس هر هفته</h2>';
+  if(state.people.length>0){
+    h+='<div class="toolbar"><select onchange="changeStatWeek(this.value)">'+
+      '<option value="all" '+(view.statWeek==='all'?'selected':'')+'>همه هفته‌ها</option>'+
+      weeks.map(function(w,i){return '<option value="'+i+'" '+(view.statWeek==String(i)?'selected':'')+'>هفته '+(i+1)+' ('+w[0]+'-'+w[1]+')</option>';}).join('')+
+    '</select></div>';
+
+    if(view.statWeek==='all'){
+      h+='<table><thead><tr><th>نام</th>';
+      weeks.forEach(function(w,i){h+='<th>هفته '+(i+1)+'<br><span style="font-weight:400;color:var(--ink-soft)">('+w[0]+'-'+w[1]+')</span></th>';});
+      h+='</tr></thead><tbody>';
+      state.people.forEach(function(name){
+        h+='<tr><td>'+name+'</td>';
+        weeks.forEach(function(w){
+          var sum=0;
+          for(var dd=w[0]; dd<=w[1]; dd++){
+            var k=dayKey(view.statYear,view.statMonth,dd);
+            var r=state.attendance[k] && state.attendance[k][name];
+            if(r) sum += (r.lunch||0)+(r.dinner||0);
+          }
+          h+='<td class="stat-num">'+sum+'</td>';
+        });
+        h+='</tr>';
+      });
+      h+='</tbody></table>';
+    } else {
+      var wIdx=parseInt(view.statWeek);
+      var w=weeks[wIdx];
+      var sumL2=0,sumD2=0;
+      h+='<table><thead><tr><th>نام</th><th>ناهار</th><th>شام</th><th>مجموع</th></tr></thead><tbody>';
+      state.people.forEach(function(name){
+        var l=0,dn=0;
+        for(var dd2=w[0]; dd2<=w[1]; dd2++){
+          var k2=dayKey(view.statYear,view.statMonth,dd2);
+          var r2=state.attendance[k2] && state.attendance[k2][name];
+          if(r2){ l+=r2.lunch||0; dn+=r2.dinner||0; }
+        }
+        sumL2+=l; sumD2+=dn;
+        h+='<tr><td>'+name+'</td><td class="stat-num">'+l+'</td><td class="stat-num">'+dn+'</td><td class="stat-num">'+(l+dn)+'</td></tr>';
+      });
+      h+='</tbody><tfoot><tr><td>جمع کل</td><td class="stat-num">'+sumL2+'</td><td class="stat-num">'+sumD2+'</td><td class="stat-num">'+(sumL2+sumD2)+'</td></tr></tfoot></table>';
+    }
+  } else {
+    h+='<div class="empty-note">هنوز فردی ثبت نشده.</div>';
+  }
+  h+='</div>';
+
+  // گزارش فردی
+  h+='<div class="card"><h2><span class="stamp">فردی</span>گزارش تک‌نفره</h2>';
+  if(state.people.length===0){
+    h+='<div class="empty-note">هنوز فردی ثبت نشده.</div>';
+  } else {
+    if(!view.statPerson || !state.people.includes(view.statPerson)) view.statPerson = state.people[0];
+    h+='<div class="toolbar">'+
+      '<select onchange="changeStatPerson(this.value)">'+
+      state.people.map(function(p){return '<option value="'+p+'" '+(view.statPerson===p?'selected':'')+'>'+p+'</option>';}).join('')+
+      '</select>'+
+      '<select onchange="changePersonWeek(this.value)">'+
+      '<option value="all" '+(view.personWeek==='all'?'selected':'')+'>کل ماه</option>'+
+      weeks.map(function(w,i){return '<option value="'+i+'" '+(view.personWeek==String(i)?'selected':'')+'>هفته '+(i+1)+' ('+w[0]+'-'+w[1]+')</option>';}).join('')+
+      '</select>'+
+    '</div>';
+
+    var rangeStart=1, rangeEnd=len;
+    if(view.personWeek!=='all'){ var pw=weeks[parseInt(view.personWeek)]; rangeStart=pw[0]; rangeEnd=pw[1]; }
+
+    var pTotal={present:0,lunch:0,dinner:0};
+    var rows='';
+    for(var d3=rangeStart; d3<=rangeEnd; d3++){
+      var k3=dayKey(view.statYear,view.statMonth,d3);
+      var r3=state.attendance[k3] && state.attendance[k3][view.statPerson];
+      if(r3 && (r3.present || r3.lunch>0 || r3.dinner>0)){
+        pTotal.present += r3.present?1:0;
+        pTotal.lunch += r3.lunch||0;
+        pTotal.dinner += r3.dinner||0;
+        rows += '<tr><td>'+d3+' '+monthNames[view.statMonth-1]+'</td><td class="stat-num">'+(r3.present?'✓':'—')+'</td><td class="stat-num">'+(r3.lunch||0)+'</td><td class="stat-num">'+(r3.dinner||0)+'</td></tr>';
+      }
+    }
+    h+='<h2 style="margin-top:6px">'+view.statPerson+' — '+monthNames[view.statMonth-1]+' '+view.statYear+'</h2>';
+    h+='<table><thead><tr><th>روز</th><th>حضور</th><th>ناهار</th><th>شام</th></tr></thead><tbody>';
+    h+= rows || '<tr><td colspan="4" class="empty-note" style="border:none">این ماه برای این فرد داده‌ای ثبت نشده.</td></tr>';
+    h+='</tbody><tfoot><tr><td>جمع کل</td><td class="stat-num">'+pTotal.present+'</td><td class="stat-num">'+pTotal.lunch+'</td><td class="stat-num">'+pTotal.dinner+'</td></tr></tfoot></table>';
+  }
+  h+='</div>';
+
+  return h;
+}
+
+// ==================== Nav helpers ====================
+function setTab(t){ view.tab=t; render(); }
+function changeMonth(delta){
+  view.month += delta;
+  if(view.month>12){view.month=1;view.year++;}
+  if(view.month<1){view.month=12;view.year--;}
+  view.selectedDay=null;
+  render();
+}
+function selectDay(d){ view.selectedDay = (view.selectedDay===d)?null:d; render(); }
+function changeStatMonth(v){ view.statMonth=parseInt(v); render(); }
+function changeStatYear(v){ view.statYear=parseInt(v); render(); }
+function changeStatPerson(v){ view.statPerson=v; render(); }
+function changeStatWeek(v){ view.statWeek=v; render(); }
+function changePersonWeek(v){ view.personWeek=v; render(); }
+
+loadData();
+</script>
+</body>
+</html>
